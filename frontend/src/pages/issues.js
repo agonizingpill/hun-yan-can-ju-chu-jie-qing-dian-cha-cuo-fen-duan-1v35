@@ -26,15 +26,19 @@ export async function issues(root,role) {
         pill(issueState,issue.state));
       if(issue.responsible_name) panel.append(el('p',{},segments[issue.responsible_segment]+' · '+issue.responsible_name));
       if(role!=='reviewer'||issue.state==='resolved') return;
-      if(issue.category==='count_loss'&&issue.state==='open') {
+      if(issue.category==='count_loss'&&issue.state!=='resolved') {
         panel.append(action('assign',[
-          picker('segment','责任交接段',Object.entries(segments).filter(([key])=>key!=='balanced'),frame.model_segment),
-          input('person','当班责任人',{placeholder:'何师傅'}),
-        ],'确认归责',async values=>{
+          picker('segment','责任交接段',Object.entries(segments).filter(([key])=>key!=='balanced'),
+            issue.responsible_segment||frame.model_segment),
+          input('person','当班责任人',{placeholder:'何师傅',value:issue.responsible_name||''}),
+        ],issue.state==='assigned'?'更正归责':'确认归责',async values=>{
           await room.assign(issue.code,body(values));
           desk.issue=issue.code;
-          await load('已指定责任人。');
+          await load(issue.state==='assigned'?'归责已更正，原签入日预警已更新。':'已指定责任人。');
         }));
+        if(issue.state==='assigned') {
+          panel.append(el('p',{class:'callout'},'未结案前可更正责任段；更正后实时预警按原签入日重算，已签日报保留原数。'));
+        }
         return;
       }
       panel.append(action('resolve',[

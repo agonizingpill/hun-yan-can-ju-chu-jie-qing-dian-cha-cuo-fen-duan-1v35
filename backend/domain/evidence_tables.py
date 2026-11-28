@@ -1,4 +1,4 @@
-from sqlalchemy import CheckConstraint, Column, Float, ForeignKey, Integer, JSON, String, Table
+from sqlalchemy import CheckConstraint, Column, Date, DateTime, Float, ForeignKey, Integer, JSON, String, Table, UniqueConstraint
 from core.db import metadata
 
 counts = Table(
@@ -16,6 +16,7 @@ counts = Table(
     Column('missing',Integer,nullable=False),
     Column('compute_token',String(32),nullable=False,unique=True),
     Column('signed_by',String(80),nullable=False),
+    Column('signed_at',DateTime(timezone=True),nullable=False),
     CheckConstraint('table_count >= 0 AND return_count >= 0 AND missing >= 0'),
 )
 
@@ -36,4 +37,13 @@ issues = Table(
     CheckConstraint("state IN ('open','assigned','resolved')"),
     CheckConstraint("(frame_code IS NULL AND conflicting_table IS NOT NULL) OR "
                     "(frame_code IS NOT NULL AND conflicting_table IS NULL)"),
+)
+
+daily_reports = Table(
+    'daily_warning_reports',metadata,
+    Column('report_date',Date,primary_key=True),
+    Column('snapshot',JSON,nullable=False),
+    Column('signed_by',String(80),nullable=False),
+    Column('signed_at',DateTime(timezone=True),nullable=False),
+    UniqueConstraint('report_date'),
 )

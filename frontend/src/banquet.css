@@ -15,6 +15,12 @@
 .pill { font-size:.78rem; width:fit-content; background:var(--tint); padding:.2rem .46rem; white-space:nowrap; }
 .pill[data-state=locked],.pill[data-state=open] { color:oklch(42% .13 34); }
 .pill[data-state=closed],.pill[data-state=cleared],.pill[data-state=resolved] { color:oklch(42% .084 156); }
+.pill[data-state=warning] { color:oklch(46% .15 70); background:oklch(94% .09 80); }
+.pill[data-state=confirmed] { color:oklch(96% .02 28); background:oklch(48% .19 27); }
+.pill[data-state=normal] { color:oklch(42% .084 156); }
+.pill[data-state=blank] { color:var(--soft); }
+#workspace section.action { margin-bottom:14px }
+#workspace section.action h3 { margin-top:.9rem }
 .floor { display:grid; gap:10px; margin-bottom:16px }
 .table-seat { border:1px solid var(--line); padding:10px; display:grid; grid-template-columns:60px 1fr 85px; align-items:center; gap:12px }
 .table-seat i { display:grid; place-items:center; font:600 1rem var(--mono); border:1px solid var(--accent); border-radius:50%; width:50px; height:50px; color:var(--accent); background:var(--tint); }

@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from fastapi import HTTPException
 from core.audit import record
 from core.db import transaction
@@ -41,7 +43,8 @@ def certify(form,user):
         check(item,raw,placement)
         missing=item['capacity']-raw['return_count']
         conn.execute(counts.insert().values(code=form.code,**raw,missing=missing,
-            model_segment=label['model_segment'],votes=label['votes'],compute_token=form.token,signed_by=user['sub']))
+            model_segment=label['model_segment'],votes=label['votes'],compute_token=form.token,
+            signed_by=user['sub'],signed_at=datetime.now(timezone.utc)))
         if missing:
             code='LOSS-'+form.code[:21]
             conn.execute(issues.insert().values(code=code,case_code=item['code'],placement_code=placement['code'],

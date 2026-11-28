@@ -12,8 +12,8 @@ def attribute(code,form,user):
         original=one(conn,issues,code)
         one(conn,cases,original['case_code'],lock=True)
         issue=one(conn,issues,code,lock=True)
-        if issue['state']!=IssueState.OPEN:
-            raise HTTPException(409,'差错已经归责或结案')
+        if issue['state']==IssueState.RESOLVED:
+            raise HTTPException(409,'差错已经结案，归责不可再更正')
         if issue['category']!='count_loss':
             raise HTTPException(409,'跨宴台撞码须核实箱签并解除锁定后才能清点')
         if form.segment==Segment.BALANCED:

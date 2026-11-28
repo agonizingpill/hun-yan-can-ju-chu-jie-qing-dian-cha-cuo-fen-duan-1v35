@@ -1,13 +1,14 @@
 from fastapi import APIRouter,Depends
 from core.auth import actor,allow
 from core.roles import REVIEW,WRITE
-from domain import counting,disposition,placement,readback
+from domain import counting,disposition,placement,readback,warnings
 from domain.forms import CountFrame,Custody,Inspection,Place,Signature
 
 room=APIRouter(prefix='/room')
 frame=APIRouter(prefix='/counts')
 claims=APIRouter(prefix='/custody')
-routers=(room,frame,claims)
+watch=APIRouter(prefix='/warnings')
+routers=(room,frame,claims,watch)
 
 
 @room.get('')
@@ -59,3 +60,14 @@ def assign(code:str,form:Custody,user=Depends(actor)):
 def resolve(code:str,form:Inspection,user=Depends(actor)):
     allow(user,REVIEW)
     return disposition.resolve(code,form,user)
+
+
+@watch.get('')
+def daily_warnings(user=Depends(actor)):
+    return warnings.live_warnings()
+
+
+@watch.post('/{day}/sign')
+def sign_daily(day:str,user=Depends(actor)):
+    allow(user,REVIEW)
+    return warnings.sign_report(day,user)
